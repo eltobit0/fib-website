@@ -4,7 +4,7 @@ import Pencil from 'lucide-react/dist/esm/icons/pencil';
 import ArrowUpRight from 'lucide-react/dist/esm/icons/arrow-up-right';
 import { STAGES, TAGS } from '../../wiki/tokens.js';
 import { TagGlyph } from '../../wiki/game/items.jsx';
-import { PAPER_VERSION, POOL_SETTINGS } from '../../wiki/data/atlas.js';
+import { POOL_SETTINGS } from '../../wiki/data/atlas.js';
 import InfoEditor from './InfoEditor.jsx';
 import { McChat } from './McText.jsx';
 import { PoolControls, Slot, StageWord, TagWords } from './parts.jsx';
@@ -34,7 +34,7 @@ export default function Inspector(props) {
     );
 }
 
-function ItemView({ material, byMaterial, changes, pool, categoryOf, editing, onEdit }) {
+function ItemView({ material, byMaterial, changes, pool, categoryOf, mcVersion, editing, onEdit }) {
     const orig = byMaterial.get(material);
     const change = changes.pool[material];
     const staged = changes.info[material];
@@ -50,7 +50,7 @@ function ItemView({ material, byMaterial, changes, pool, categoryOf, editing, on
 
     let status;
     if (!orig && change?.type === 'add') status = 'Staged to be added';
-    else if (!orig) status = `Not in the pool. Minecraft ${PAPER_VERSION} has it.`;
+    else if (!orig) status = `Not in the pool. Minecraft ${mcVersion} has it.`;
     else if (change?.type === 'remove') status = 'Staged for removal';
     else if (change?.type === 'modify') status = 'In the pool, change staged';
     else status = 'In the pool';
@@ -252,7 +252,7 @@ function tagNote(t) {
     return `Extremely hard to get in time. Only with Extreme on${POOL_SETTINGS.extreme ? '' : ', which the standard round is not'}`;
 }
 
-function Overview({ pool, missing, onFilter, categoryOf, categoriesReady }) {
+function Overview({ pool, missing, mcVersion, onFilter, categoryOf, categoriesReady }) {
     const total = pool.length;
     const byStage = STAGE_KEYS.map((s) => [s, pool.filter((i) => i.state === s).length]);
     const byTag = TAG_KEYS.map((t) => [t, pool.filter((i) => i.tags.includes(t)).length]);
@@ -311,7 +311,7 @@ function Overview({ pool, missing, onFilter, categoryOf, categoriesReady }) {
                     </button>
                     <button type="button" className="ip-todo" onClick={() => onFilter({ view: 'missing' })}>
                         <span className="wk-datum ip-todo-n">{fmt(missing.length)}</span>
-                        <span>items in Minecraft {PAPER_VERSION} are not in the pool <span className="ip-todo-sub">some on purpose; review before adding</span></span>
+                        <span>items in Minecraft {mcVersion} are not in the pool <span className="ip-todo-sub">some on purpose; review before adding</span></span>
                     </button>
 
                     <span className="wk-label ip-maint-label">By category</span>

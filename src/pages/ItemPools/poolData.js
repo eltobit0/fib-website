@@ -10,18 +10,17 @@ export const DESCRIPTIONS_PATH = 'src/main/resources/descriptions.yml';
 const RAW_BASE_URL = `https://raw.githubusercontent.com/${PLUGIN_REPO}`;
 const PUBLIC_BRANCHES_URL = `https://api.github.com/repos/${PLUGIN_REPO}/branches`;
 
-/* Pinned to PAPER_VERSION, not misode's moving branch: a snapshot-only item is not missing from this server's pool. */
-const REGISTRY_URLS = [
-    `https://raw.githubusercontent.com/misode/mcmeta/${PAPER_VERSION}-registries/item/data.json`,
-    'https://raw.githubusercontent.com/misode/mcmeta/refs/heads/registries/item/data.json',
-];
+/* The newest release, not PAPER_VERSION: a version's items are added here before the plugin moves to it, so the
+   update ships once. Not misode's moving branch either, which would count snapshot-only items as missing. */
+const VERSIONS_URL = 'https://raw.githubusercontent.com/misode/mcmeta/summary/versions/data.json';
+const registryUrl = (version) => `https://raw.githubusercontent.com/misode/mcmeta/${version}-registries/item/data.json`;
 
 export const DEFAULT_BRANCH = 'main';
 export const STAGE_KEYS = ['EARLY', 'MID', 'LATE'];
 export const TAG_KEYS = ['NETHER', 'END', 'EXTREME'];
 const CACHE_KEY = 'forceitem_pools_cache_v4';
 const LAST_EDIT_KEY = 'forceitem_last_edit';
-const REGISTRY_CACHE_KEY = 'forceitem_misode_cache_v2';
+const REGISTRY_CACHE_KEY = 'forceitem_misode_cache_v3';
 const VIEW_BRANCH_KEY = 'fib_view_branch';
 const CACHE_MS = 60 * 60 * 1000;
 const REGISTRY_CACHE_MS = 24 * 60 * 60 * 1000;
@@ -133,28 +132,39 @@ export async function loadPublicBranches() {
     }
 }
 
+async function newestRelease() {
+    try {
+        const res = await fetch(VERSIONS_URL);
+        if (res.ok) {
+            const release = (await res.json()).find((v) => v.type === 'release');
+            if (release) return release.id;
+        }
+    } catch { /* fall back to the server's version */ }
+    return PAPER_VERSION;
+}
+
 export async function loadRegistry({ fresh = false } = {}) {
     if (!fresh) {
         try {
             const raw = localStorage.getItem(REGISTRY_CACHE_KEY);
             if (raw) {
                 const { data, timestamp, version } = JSON.parse(raw);
-                if (version === PAPER_VERSION && Date.now() - timestamp < REGISTRY_CACHE_MS) return data;
+                if (Date.now() - timestamp < REGISTRY_CACHE_MS) return { items: data, version };
             }
         } catch { /* fall through to the network */ }
     }
-    for (const url of REGISTRY_URLS) {
-        try {
-            const res = await fetch(url);
-            if (!res.ok) continue;
+    const version = await newestRelease();
+    try {
+        const res = await fetch(registryUrl(version));
+        if (res.ok) {
             const data = (await res.json()).filter((m) => m !== 'air').map((m) => m.toUpperCase());
             try {
-                localStorage.setItem(REGISTRY_CACHE_KEY, JSON.stringify({ data, timestamp: Date.now(), version: PAPER_VERSION }));
+                localStorage.setItem(REGISTRY_CACHE_KEY, JSON.stringify({ data, timestamp: Date.now(), version }));
             } catch { /* see writeCache */ }
-            return data;
-        } catch { /* try the next source */ }
-    }
-    return [];
+            return { items: data, version };
+        }
+    } catch { /* nothing to list */ }
+    return { items: [], version };
 }
 
 export { spriteOf, spriteFallback } from '../../wiki/game/sprite.js';

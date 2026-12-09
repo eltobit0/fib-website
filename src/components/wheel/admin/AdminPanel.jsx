@@ -922,7 +922,7 @@ export function AdminPanel({ onClose, allItems }) {
     }
 
     async function deleteNotification(id) {
-        if (!confirm('Are you sure you want to delete this notification?')) return;
+        if (!confirm('Delete this notification?')) return;
 
         try {
             const res = await fetch(`${API_BASE_URL}/admin/notifications/${id}`, {
@@ -1068,7 +1068,7 @@ export function AdminPanel({ onClose, allItems }) {
     }
 
     async function deleteSpecialItem(itemId) {
-        if (!confirm('Are you sure you want to remove this item from the pool?')) return;
+        if (!confirm('Remove this item from the pool?')) return;
         try {
             await fetch(`${API_BASE_URL}/admin/special-items/${itemId}`, {
                 method: 'DELETE', credentials: 'include'

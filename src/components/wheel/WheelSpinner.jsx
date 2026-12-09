@@ -60,6 +60,11 @@ function landingVariance(itemWidth) {
     return (Math.random() * 2 - 1) * max;
 }
 
+function spinErrorMessage(err) {
+    if (err.message === 'Failed to fetch' || err.name === 'TypeError') return 'Server unavailable. Try again later.';
+    return err.message || 'Spin failed. Try again.';
+}
+
 function WheelSpinnerComponent({ allItems, collection, prestige, onSpinComplete, user, dynamicItems, kotwLuckySpins = 0, kotwLuckySpinsRef, onKotwLuckySpinsUpdate, stageColumn = 2, onOpenCollection, onOpenLeaderboard, compactEventNavigation = false, isMobile = false, hasFlanks = true, arenaVisible = false, firstBloodVisible = false, forgeVisible = false }) {
     // Get spin duration from server config
     const { spinDuration } = useWheelConfig();
@@ -970,11 +975,7 @@ function WheelSpinnerComponent({ allItems, collection, prestige, onSpinComplete,
                         if (animationCancelledRef.current) return;
 
                         console.error('Spin failed:', err);
-                        if (err.message === 'Failed to fetch' || err.name === 'TypeError') {
-                            setError('Server unavailable. Please try again later.');
-                        } else {
-                            setError(err.message || 'Spin failed. Please try again.');
-                        }
+                        setError(spinErrorMessage(err));
                         // Clear stale spin state
                         setStrip([]);
                         setResult(null);
@@ -988,11 +989,7 @@ function WheelSpinnerComponent({ allItems, collection, prestige, onSpinComplete,
             animationRef.current = requestAnimationFrame(animate);
         } catch (err) {
             console.error('Spin failed:', err);
-            if (err.message === 'Failed to fetch' || err.name === 'TypeError') {
-                setError('Server unavailable. Please try again later.');
-            } else {
-                setError(err.message || 'Spin failed. Please try again.');
-            }
+            setError(spinErrorMessage(err));
             // Clear stale spin state
             setStrip([]);
             setResult(null);
@@ -1103,7 +1100,7 @@ function WheelSpinnerComponent({ allItems, collection, prestige, onSpinComplete,
 
             // Check for errors (no cooldown check - this is a bonus reward)
             if (!res.ok || !spinResult.result) {
-                setError(spinResult.error || 'Spin failed. Please wait a moment and try again.');
+                setError(spinResult.error || 'Spin failed. Wait a moment and try again.');
                 setState('idle');
                 return;
             }
