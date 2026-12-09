@@ -252,13 +252,9 @@ export function LuckInfoModal({ onClose, luckRating, isMobile }) {
                                 )}
                             </div>
                             <div style={{ color: DECK.inkDim, fontSize: 10.5, lineHeight: 1.6, marginTop: 9 }}>
-                                The two numbers are measured differently and are not meant to be
-                                compared — the run is priced on its strongest tier, the cluster on
-                                everything in it at once, and a longer window always accumulates more.
-                                Both describe <em>one</em> window turning out that way, and thousands
-                                were searched to find them. Over a long history a very improbable window
-                                is roughly what you should expect to exist, so these are facts about a
-                                stretch of spins, not about you.
+                                Run and Cluster measure different things, so don't compare them. Each is
+                                your luckiest stretch out of thousands searched: a fact about those
+                                spins, not about you.
                             </div>
                         </section>
                     )}

@@ -66,7 +66,7 @@ function NotificationManager() {
     }
 
     async function deleteNotification(id) {
-        if (!confirm('Are you sure you want to delete this notification?')) return;
+        if (!confirm('Delete this notification?')) return;
 
         try {
             const res = await fetch(`${API_BASE_URL}/admin/notifications/${id}`, {

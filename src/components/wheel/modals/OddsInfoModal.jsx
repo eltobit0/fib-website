@@ -43,7 +43,7 @@ const EVENTS = [
         pays: '5–15',
         runs: '0:20',
         acts: false,
-        body: 'A train pulls into the concourse, unloads one crate per player on the platform, and pulls out again. There is no countdown and nothing to do: everyone who has spun in the last ten minutes is on the platform, and every crate pays something. An unlucky crate is 5 or 6; the best a crate pays is 15.',
+        body: 'Everyone who spun in the last ten minutes gets a free crate worth 5 to 15 lucky spins, with nothing to do. A train pulls into the concourse, unloads one crate per player on the platform and pulls out again; an unlucky crate is 5 or 6.',
         figures: [['5–15', 'Per crate'], ['~7', 'Average crate'], ['10 min', 'Platform window']],
         figureLabel: 'Lucky spins',
     },
@@ -54,7 +54,7 @@ const EVENTS = [
         runs: '0:31',
         acts: true,
         actsLabel: 'asks you to place a bet',
-        body: 'Roulette, and the only event that asks you a question. Everyone in the room is handed 5 lucky spins as chips and fifteen seconds to place them. Fold and the 5 are yours. Put them on red or black to double them, or on green for six times. Twelve pockets: five red, five black, and two green sitting opposite each other.',
+        body: 'Everyone in the room gets 5 lucky spins as chips and fifteen seconds: fold and keep them, double them on red or black, or put them on green for six times. Twelve pockets: five red, five black, and two green sitting opposite each other.',
         figures: [['5', 'Fold, certain'], ['10', 'Red or black hits'], ['30', 'Green hits']],
         figureLabel: 'Lucky spins',
         // The one thing about this table a player genuinely cannot work out
@@ -68,7 +68,7 @@ const EVENTS = [
         runs: '0:45',
         acts: true,
         actsLabel: 'asks you to play a hand',
-        body: 'Blackjack. Jimbo welcomes the table and shuffles, then everyone in the room is dealt one hand against the same dealer and has twenty seconds to hit or stand. Beat the dealer for 30 lucky spins, tie for 10, and a blackjack - an ace and a ten-card as your first two - pays 50. The dealer draws to 17 and stands on every 17, soft or hard.',
+        body: 'One hand of blackjack against the dealer, thirty seconds to hit or stand: a win pays 30 lucky spins, a blackjack (an ace and a ten-card as your first two) pays 50, a tie 10, and a loss costs nothing. Everyone in the room plays the same dealer, who draws to 17 and stands on every 17, soft or hard.',
         figures: [['30', 'Win'], ['50', 'Blackjack'], ['10', 'Push']],
         figureLabel: 'Lucky spins',
         note: 'The stake is house money here too: you bring nothing, so a loss costs nothing. Played sensibly a hand is worth about 14.75 lucky spins on average - the most generous event in the rotation. Once every seat has stood the dealer plays straight away, so the table can finish early.',
@@ -98,7 +98,7 @@ const EVENTS = [
         pays: '2–14',
         runs: '5:00',
         acts: false,
-        body: 'Every spin adds to one shared score, and rarer items add far more. The server climbs three stages together and the target grows with the number of players — but so does what they bring. Iron is pure effort; Gold also needs the server to actually find a special, and Diamond needs two, so no amount of spinning alone takes the top stage. Turning up pays, clearing stages pays more, and nobody competes.',
+        body: 'The whole server fills one shared bar in three stages. Everyone who spins during it is paid, more the higher it climbs, and nobody competes. Rarer items add far more, and the target grows with the number of players, but so does what they bring. Iron is pure effort; Gold also needs the server to actually find a special, and Diamond needs two, so no amount of spinning alone takes the top stage.',
         figures: [['5', 'Iron'], ['8', 'Gold'], ['14', 'Diamond']],
         figureLabel: 'Lucky spins to every participant',
     },
@@ -730,12 +730,10 @@ export function OddsInfoModal({ onClose, dynamicItems, allItems }) {
                     {/* ── GLOBAL EVENTS ───────────────────────────────────────── */}
                     <Section title="Global events">
                         <Prose style={{ marginBottom: '16px' }}>
-                            Every {GLOBAL.minSpins}–{GLOBAL.maxSpins} spins across the whole server, a
-                            wheel spins for {GLOBAL.selectSeconds} seconds and lands on one of these
-                            six. It is not tied to your spins or to your luck — everyone online gets
-                            the same event at the same moment. The three five-minute events open after
-                            a {GLOBAL.countdownSeconds} second countdown; The Arrival, The Parlour and
-                            High Roller start on the spot.
+                            Every {GLOBAL.minSpins}–{GLOBAL.maxSpins} spins across the whole server, one of these
+                            six starts for everyone online at once, whatever your own spins or luck. The three
+                            five-minute events open after a {GLOBAL.countdownSeconds} second countdown; The Arrival,
+                            The Parlour and High Roller start on the spot.
                         </Prose>
 
                         <div style={{
