@@ -71,8 +71,6 @@ function ago(ts) {
     return `${Math.round(m / 60)} h ago`;
 }
 
-/* ── The page ───────────────────────────────────────────────────────────────── */
-
 export default function ForceItemPools() {
     const initial = useMemo(readParams, []);
     const [items, setItems] = useState([]);
@@ -82,6 +80,7 @@ export default function ForceItemPools() {
     const [branch, setBranch] = useState(getViewBranch);
     const [branches, setBranches] = useState([DEFAULT_BRANCH]);
     const [registry, setRegistry] = useState([]);
+    const [mcVersion, setMcVersion] = useState(PAPER_VERSION);
     const [tagMap, setTagMap] = useState(null);
 
     const [view, setView] = useState('pool');
@@ -133,7 +132,7 @@ export default function ForceItemPools() {
             setItems(next); setLoadedAt(timestamp); setLoading(false);
         }).catch((e) => { if (live) { setError(e.message); setLoading(false); } });
         loadPublicBranches().then((b) => { if (live) setBranches(b); });
-        loadRegistry().then((r) => { if (live) setRegistry(r); });
+        loadRegistry().then(({ items: all, version }) => { if (live) { setRegistry(all); setMcVersion(version); } });
         loadItemTags().then((t) => { if (live && t) setTagMap(buildTagCategoryMap(t)); }).catch(() => {});
         return () => { live = false; };
     }, []);
@@ -363,7 +362,7 @@ export default function ForceItemPools() {
                             <button type="button" className="ip-link" onClick={() => setStagedOnly(true)}>Only what is staged</button>
                         )}
                         {filterCount > 0 && <button type="button" className="ip-link" onClick={clearFilters}>Clear filters</button>}
-                        {view === 'missing' && <span className="ip-results-note">Items in Minecraft {PAPER_VERSION} that the pool does not register. Some are left out on purpose.</span>}
+                        {view === 'missing' && <span className="ip-results-note">Items in Minecraft {mcVersion} that the pool does not register. Some are left out on purpose.</span>}
                         {selection.length > 1 && <span className="ip-results-note">{selection.length} selected</span>}
                     </div>
 
@@ -390,7 +389,7 @@ export default function ForceItemPools() {
                 <aside className="ip-inspect" aria-label="Inspector">
                     <Inspector
                         selection={selection} onClear={() => { setSelection([]); setOverview(false); }}
-                        byMaterial={byMaterial} changes={changes} pool={items} missing={missing}
+                        byMaterial={byMaterial} changes={changes} pool={items} missing={missing} mcVersion={mcVersion}
                         onFilter={onFilter} categoryOf={categoryOf} categoriesReady={Boolean(tagMap)}
                     />
                 </aside>
@@ -429,8 +428,6 @@ function Skeleton({ mode }) {
         </div>
     );
 }
-
-/* ── The browser ────────────────────────────────────────────────────────────── */
 
 /* The tooltip waits in the Catalogue, where entries already name the item, so a crossing pointer does not strobe tooltips. */
 const TIP_DELAY = { inventory: 0, catalogue: 450 };

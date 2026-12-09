@@ -1,7 +1,3 @@
-// ============================================
-// Admin Panel - Notification Management Section
-// Add this component to your AdminPanel.jsx
-// ============================================
 
 import React, { useState, useEffect } from 'react';
 import { API_BASE_URL } from '../../../config/constants.js';
@@ -70,7 +66,7 @@ function NotificationManager() {
     }
 
     async function deleteNotification(id) {
-        if (!confirm('Are you sure you want to delete this notification?')) return;
+        if (!confirm('Delete this notification?')) return;
 
         try {
             const res = await fetch(`${API_BASE_URL}/admin/notifications/${id}`, {
