@@ -1,0 +1,13 @@
+# Must stay in public/: the deploy's `rsync --delete` removes anything in the web root that is not in dist/.
+# Cache headers only. A RewriteEngine here would replace the vhost's SPA fallback rules instead of adding to them.
+
+# Always revalidate: a stale sw.js keeps serving old cache rules, a stale fib-atlas.json breaks the wheel's atlas,
+# and the SPA fallback serves index.html for missing sprites, which Cloudflare would cache under the .png URL.
+# `always` so the header is also sent on 304s.
+<IfModule mod_headers.c>
+    <FilesMatch "^(sw\.js|fib-atlas\.json|index\.html)$">
+        Header always set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+# Only works if Cloudflare respects origin headers (Browser Cache TTL, and the Cache Rule on /fib-atlas.json).
