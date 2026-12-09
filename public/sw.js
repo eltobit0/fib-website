@@ -169,7 +169,7 @@ async function cacheFirst(request) {
         // stopped meaning "this response is not cached" and started meaning "this
         // response does not arrive". The bytes are already in hand; nothing about
         // failing to keep a copy should deny them to the page.
-        if (response.ok) {
+        if (response.ok && isImage(response)) {
             cacheQuietly(cache, request, response.clone());
         }
 
@@ -178,6 +178,23 @@ async function cacheFirst(request) {
         console.error('[SW] Fetch failed:', error);
         throw error;
     }
+}
+
+// A sprite that is not deployed yet comes back as the site's index.html with a 200, and cache-first would serve
+// that page in place of the image forever. That is how the 26.4 sprites stayed broken after they shipped.
+function isImage(response) {
+    return (response.headers.get('content-type') ?? '').startsWith('image/');
+}
+
+/** One sweep on activate for clients that stored such a page before isImage existed. */
+async function evictNonImages() {
+    const cache = await caches.open(CACHE_NAME);
+    const keys = await cache.keys();
+    await Promise.all(keys.map(async (key) => {
+        if (!TEXTURE_URL_PATTERN.test(key.url) && !REMOTE_TEXTURE_PATTERN.test(key.url)) return;
+        const hit = await cache.match(key);
+        if (hit && !isImage(hit)) await cache.delete(key);
+    }));
 }
 
 /**
@@ -341,6 +358,7 @@ self.addEventListener('activate', (event) => {
             );
         })
             .then(() => pruneExpiredHeads().catch((error) => console.warn('[SW] Head prune skipped:', error)))
+            .then(() => evictNonImages().catch((error) => console.warn('[SW] Sprite sweep skipped:', error)))
             .then(() => self.clients.claim())
     );
 });
