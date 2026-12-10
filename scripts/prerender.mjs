@@ -17,10 +17,10 @@ const dist = join(root, 'dist');
 const ssrOut = join(root, 'dist-ssr');
 
 const PAGES = {
-    home: ['ForceItemBattle - Minecraft gamemode on McPlayHD.net',
-        'A competitive Minecraft gamemode where players race to collect randomly assigned items. Play it on McPlayHD.net or host a round yourself.'],
+    home: ['Force Item Battle for Minecraft - the McPlayHD.net edition',
+        'The McPlayHD.net edition of Force Item Battle, the Minecraft gamemode where players race to collect randomly assigned items. Play on McPlayHD.net or host it yourself.'],
     'how-to-play': ['How to Play - ForceItemBattle',
-        'Join a ForceItemBattle round on McPlayHD.net, or host one yourself with the plugin, resource pack and datapack.'],
+        'Play Force Item Battle on McPlayHD.net, or host it yourself with the plugin, resource pack and datapack.'],
     gameplay: ['Gameplay - ForceItemBattle',
         'How a ForceItemBattle round runs, from the first item you are handed to the result screen: the loop, the four modes, the pool stages and strategy.'],
     pools: ['Item Pools - ForceItemBattle',

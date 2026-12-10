@@ -151,7 +151,7 @@ function Opening({ go, deal }) {
                         Find yours, get the next one. Whoever collects the most <strong>before time runs out</strong> wins.
                     </p>
                     <p className="wk-small hm-open-note">
-                        Popularised by{' '}
+                        Force Item Battle was popularised by{' '}
                         <a className="wk-link" href="https://www.youtube.com/@BastiGHG" target="_blank" rel="noopener noreferrer">BastiGHG</a>.
                         {' '}This is the <strong>McPlayHD.net</strong> edition.
                     </p>
