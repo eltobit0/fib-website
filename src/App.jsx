@@ -49,7 +49,7 @@ function visibleById(id) {
     return [...document.querySelectorAll(`[id="${CSS.escape(id)}"]`)].find((x) => x.getClientRects().length > 0);
 }
 
-export default function App() {
+export default function App({ initialPage }) {
     const getPageFromPath = () => {
         const normalized = window.location.pathname
             .replace(/^\/+|\/+$/g, '')
@@ -59,7 +59,7 @@ export default function App() {
         return ROUTE_MAP[normalized] || 'home';
     };
 
-    const [currentPage, setCurrentPage] = useState(getPageFromPath());
+    const [currentPage, setCurrentPage] = useState(() => initialPage ?? getPageFromPath());
 
     useEffect(() => {
         const handlePopState = () => {
