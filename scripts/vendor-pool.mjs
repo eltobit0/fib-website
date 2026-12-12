@@ -16,7 +16,7 @@ const PLUGIN_RAW =
 const JAVA_URL = `${PLUGIN_RAW}/manager/ItemDifficultiesManager.java`;
 const CUSTOM_URL = `${PLUGIN_RAW}/model/CustomMaterials.java`;
 /* Written into the atlas too: routes.data.js is 120 kB, too much to import for one version string. */
-/* Where the plugin registers its commands; see checkCommands. */
+/* The plugin's version, for checkChangelog. */
 const GRADLE_URL = 'https://raw.githubusercontent.com/McPlayHDnet/ForceItemBattle/main/build.gradle.kts';
 const PAPER_VERSION_URL = 'https://raw.githubusercontent.com/McPlayHDnet/ForceItemBattle/main/paper-version.json';
 const DESCRIPTIONS_URL = 'https://raw.githubusercontent.com/McPlayHDnet/ForceItemBattle/main/src/main/resources/descriptions.yml';
@@ -433,12 +433,28 @@ export const DEAD_KEYS = ${JSON.stringify(dead)};
   if (dead.length) console.warn(`[WARNING] config.yml sets ${dead.map((k) => `settings.${k}`).join(', ')}, which no setting reads; the server ignores ${dead.length === 1 ? 'it' : 'them'}.`);
 }
 
+/* Each class initCommands() registers names itself with super("..."); the plugin has no other list. */
+async function registeredCommands() {
+  const res = await fetch(`${PLUGIN_RAW}/ForceItemBattle.java`);
+  if (!res.ok) { console.warn(`Could not read ForceItemBattle.java to check the Commands page (HTTP ${res.status}).`); return null; }
+  const classes = [...(await res.text()).matchAll(/registerCommand\(new (\w+)\(/g)].map((m) => m[1]);
+  if (!classes.length) { console.warn('[WARNING] Found no registerCommand(new ...) calls in ForceItemBattle.java; the Commands page went unchecked.'); return null; }
+  const names = await Promise.all(classes.map(async (cls) => {
+    for (const dir of ['player', 'admin']) {
+      const file = await fetch(`${PLUGIN_RAW}/commands/${dir}/${cls}.java`);
+      if (file.ok) return (await file.text()).match(/super\("([a-z0-9_]+)"\)/)?.[1];
+    }
+  }));
+  const unread = classes.filter((_, i) => !names[i]);
+  if (unread.length) console.warn(`[WARNING] Could not read the command name of ${unread.join(', ')}.`);
+  return new Set(names.filter(Boolean));
+}
+
 /* A warning, not a failure: the Commands list may trail the plugin by a release. */
 async function checkCommands() {
   try {
-    const res = await fetch(GRADLE_URL);
-    if (!res.ok) { console.warn(`Could not read ${GRADLE_URL} to check the Commands page (HTTP ${res.status}).`); return; }
-    const registered = new Set([...(await res.text()).matchAll(/commands\.register\("([a-z0-9_]+)"\)/g)].map((m) => m[1]));
+    const registered = await registeredCommands();
+    if (!registered) return;
     const { COMMANDS, UNLISTED = [] } = await import('../src/wiki/data/commands.data.js');
     const listed = new Set([...COMMANDS.map((c) => c.name), ...UNLISTED]);
     const missing = [...registered].filter((n) => !listed.has(n));
